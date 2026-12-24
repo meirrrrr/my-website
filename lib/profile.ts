@@ -19,13 +19,11 @@ export const profile = {
       rows: [
         { title: "Kaspi Travel", detail: "Software engineer", note: "2026 – now", href: "https://travel.kaspi.kz/" },
         { title: "Yandex ID", detail: "Software engineer intern", note: "2025", href: "https://yandex.ru/id/about" },
-        { title: "Aktiv Consulting", detail: "Software engineer", note: "2024 – 2025", href: "https://otchety.kz/" },
       ],
     },
     {
       heading: "Education",
       rows: [
-        { title: "IETU", detail: "Master’s in computer science", note: "2026 – now" },
         { title: "SDU University", detail: "Bachelor’s, ICPC quarterfinalist", note: "2022 – 2026" },
       ],
     },
