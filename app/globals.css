@@ -36,17 +36,17 @@
   .row {
     position: relative;
     display: flex;
-    height: 3.5rem;
+    min-height: 3rem;
     align-items: center;
     gap: 0.8125rem;
     border-radius: 1rem;
-    padding-inline: 0.8125rem;
+    padding: 0.375rem 0.8125rem;
+    line-height: 1.4;
   }
   /* One highlight that slides between rows instead of blinking on each. */
   .pill {
     position: absolute;
     inset: 0 0 auto;
-    height: 3.5rem;
     border-radius: 1rem;
     background: var(--color-lift);
     opacity: 0;
@@ -60,6 +60,7 @@
   .rule {
     position: relative;
     height: 1px;
+    min-width: 1rem;
     flex: 1;
   }
   .rule::before,
@@ -78,9 +79,7 @@
     opacity: 0;
     animation: trace 1500ms cubic-bezier(0.3, 0, 0.1, 1) var(--wait);
   }
-  .note {
-    color: var(--color-soft);
-    font-variant-numeric: tabular-nums;
+  .arrive {
     animation: appear 600ms ease-out backwards;
   }
 

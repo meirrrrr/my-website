@@ -47,6 +47,11 @@ export function createScatter(
   let dead = false;
   let pointer: { x: number; y: number } | null = null;
 
+  /** Whether a symbol here would touch text, a line or the button. */
+  function blocked(x: number, y: number, size: number) {
+    return avoid.some((r) => x > r.l - size * 0.9 && x < r.r + size * 0.9 && y > r.t - size * 0.6 && y < r.b + size * 0.6);
+  }
+
   /** Finds a free spot, with gaps that differ from one symbol to the next. */
   function place(self?: Mark) {
     for (let i = 0; i < 40; i++) {
@@ -54,8 +59,7 @@ export function createScatter(
       const size = 11 + 25 * Math.random() ** 2.6;
       const x = Math.random() * width;
       const y = Math.random() * height;
-      const room = size * 0.9;
-      if (avoid.some((r) => x > r.l - room && x < r.r + room && y > r.t - size * 0.6 && y < r.b + size * 0.6)) continue;
+      if (blocked(x, y, size)) continue;
       const gap = 14 + Math.random() * 46;
       if (marks.some((m) => m !== self && Math.hypot(m.x - x, m.y - y) < (m.size + size) * 0.75 + gap)) continue;
       return { x, y, size, angle: (Math.random() - 0.5) * 0.7, strength: 0.24 + Math.random() * 0.36 };
@@ -122,6 +126,8 @@ export function createScatter(
           near = 1 - d / REACH;
           tx = ((m.x - pointer.x) / d) * near * 34;
           ty = ((m.y - pointer.y) / d) * near * 34;
+          // Never onto text.
+          if (blocked(m.x + tx, m.y + ty, m.size)) tx = ty = 0;
         }
       }
       m.dx += (tx - m.dx) * 0.14;
