@@ -83,6 +83,186 @@
     animation: appear 600ms ease-out backwards;
   }
 
+  .title {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    @variant sm {
+      font-size: 2.75rem;
+    }
+  }
+
+  /* Rows of equal height, so every row of books stands on its own line. */
+  .shelf {
+    --row: 17.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    column-gap: 3px;
+    margin-inline: 0.8125rem;
+    background: repeating-linear-gradient(transparent 0 calc(var(--row) - 2px), #444 calc(var(--row) - 2px) var(--row));
+  }
+  .shelf > * {
+    display: flex;
+    height: var(--row);
+    align-items: end;
+    padding-bottom: 2px;
+  }
+  /* One row. Books that don't fit are on the books page. */
+  .shelf-short {
+    height: var(--row);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .spine-button {
+    border-radius: 3px;
+  }
+
+  .spine {
+    position: relative;
+    display: flex;
+    /* Slimmer on phones, so more of them share a row. */
+    width: calc(var(--w) * 0.84);
+    height: var(--h);
+    @variant sm {
+      width: var(--w);
+    }
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.125rem 0.75rem;
+    border-radius: 3px 3px 1px 1px;
+    color: #161616;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 16%, rgb(255 255 255 / 0.16) 38%, transparent 64%, rgb(0 0 0 / 0.22)),
+      var(--color);
+    transition: transform 420ms var(--ease-spring);
+    animation: stand 620ms var(--ease-spring) var(--wait) backwards;
+  }
+  .spine[data-bands="1"]::before,
+  .spine[data-bands="2"]::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem 0 auto;
+    height: 4px;
+    border-block: 1px solid rgb(0 0 0 / 0.45);
+  }
+  .spine[data-bands="2"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 2.5rem;
+    height: 1px;
+    background: rgb(0 0 0 / 0.45);
+  }
+  .spine[data-empty="true"] {
+    color: var(--color);
+    background: color-mix(in srgb, var(--color) 7%, var(--color-night));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color) 70%, transparent);
+  }
+  .spine[data-empty="true"]::before,
+  .spine[data-empty="true"]::after {
+    opacity: 0;
+  }
+  .spine:hover,
+  .spine-button[aria-pressed="true"] > .spine {
+    transform: translateY(-0.875rem);
+  }
+  .spine-title {
+    writing-mode: vertical-rl;
+    min-height: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .spine-mark {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .tilt {
+    perspective: 900px;
+  }
+  .cover {
+    --depth: 30px;
+    position: relative;
+    display: block;
+    width: 12.5rem;
+    aspect-ratio: 2 / 3;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, -24deg));
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: open 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait) backwards;
+  }
+  /* The pages, seen from the side. */
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    left: calc(100% - var(--depth) / 2 - 4px);
+    width: var(--depth);
+    background: repeating-linear-gradient(90deg, #e8e8e8 0 1px, #bdbdbd 1px 3px);
+    transform: rotateY(90deg);
+  }
+  .cover-front {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: 2px 5px 5px 2px;
+    padding: 9%;
+    color: #161616;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.18) 3%, transparent 6%, rgb(0 0 0 / 0.14) 7%, transparent 9%),
+      var(--color);
+    transform: translateZ(calc(var(--depth) / 2));
+  }
+  .cover-art {
+    position: absolute;
+    right: -6cqw;
+    bottom: 12cqw;
+    font-family: var(--font-mono);
+    font-size: 74cqw;
+    line-height: 1;
+    letter-spacing: -0.12em;
+    white-space: nowrap;
+    color: rgb(0 0 0 / 0.13);
+    transform: rotate(-9deg);
+  }
+  .cover-title {
+    position: relative;
+    font-size: 13.5cqw;
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+  .cover-author {
+    position: relative;
+    font-size: 7cqw;
+    line-height: 1.25;
+  }
+  .cover[data-flat="true"] {
+    width: 9rem;
+    transform: none;
+    animation-name: stand;
+    transition: transform 420ms var(--ease-spring);
+  }
+  .cover[data-flat="true"]::before {
+    content: none;
+  }
+  .cover[data-flat="true"] > .cover-front {
+    transform: none;
+  }
+  .cover[data-flat="true"]:hover {
+    transform: translateY(-0.875rem);
+  }
+
   .decode-letter {
     position: relative;
     display: inline-block;
@@ -105,6 +285,12 @@
   0% { transform: scaleX(0); opacity: 1; }
   70% { transform: scaleX(1); opacity: 1; }
   100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes stand {
+  from { transform: translateY(2.5rem); opacity: 0; }
+}
+@keyframes open {
+  from { transform: rotateY(-86deg); opacity: 0; }
 }
 @keyframes appear {
   from { opacity: 0; }

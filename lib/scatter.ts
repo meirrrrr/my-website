@@ -81,13 +81,24 @@ export function createScatter(
       const r = el.getBoundingClientRect();
       return { l: r.left - page.left - 6, r: r.right - page.left + 6, t: r.top - page.top - 4, b: r.bottom - page.top + 4 };
     });
-    marks = [];
-    for (let i = Math.round((width * height) / 7800); i > 0; i--) {
+    const now = performance.now();
+    // Symbols stay where they are, unless text now stands there.
+    marks = marks.filter((m) => {
+      if (m.x > width || m.y > height) return false;
+      if (!blocked(m.x, m.y, m.size)) return true;
+      const spot = place(m);
+      if (!spot) return false;
+      m.old = null;
+      Object.assign(m, spot, { changed: opts.still ? -Infinity : now });
+      return true;
+    });
+    for (let i = Math.round((width * height) / 7800) - marks.length; i > 0; i--) {
       const spot = place();
       if (!spot) continue;
       marks.push({ ...spot, symbol: pick(SYMBOLS), color: pick(COLORS), old: null, changed: -Infinity, due: clock + Math.random() * PERIOD, dx: 0, dy: 0 });
     }
-    draw(performance.now());
+    draw(now);
+    wake();
   }
 
   function change(m: Mark, now: number) {
@@ -175,6 +186,8 @@ export function createScatter(
   document.fonts.ready.then(layout);
 
   return {
+    /** Looks again at where the text is. */
+    refresh: layout,
     point(p: { x: number; y: number } | null) {
       if (opts.still) return;
       pointer = p;

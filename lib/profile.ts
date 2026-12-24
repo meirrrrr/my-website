@@ -6,7 +6,7 @@ export type Row = {
   href?: string;
 };
 
-export type Group = { heading: string; rows: Row[] };
+export type Group = { heading?: string; rows: Row[] };
 
 /** Everything the page says about you lives here. */
 export const profile = {
@@ -27,12 +27,12 @@ export const profile = {
         { title: "SDU University", detail: "Bachelor’s, ICPC quarterfinalist", note: "2022 – 2026" },
       ],
     },
-    {
-      heading: "Contact",
-      rows: [
-        { title: "LinkedIn", note: "in/meirzhan", href: "https://linkedin.com/in/meirzhan" },
-        { title: "GitHub", note: "@meirrrrr", href: "https://github.com/meirrrrr" },
-      ],
-    },
   ] satisfies Group[] as Group[],
+  contact: {
+    heading: "Contact",
+    rows: [
+      { title: "LinkedIn", note: "in/meirzhan", href: "https://linkedin.com/in/meirzhan" },
+      { title: "GitHub", note: "@meirrrrr", href: "https://github.com/meirrrrr" },
+    ],
+  } satisfies Group as Group,
 };
