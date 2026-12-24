@@ -9,7 +9,9 @@ export function Stage({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scatter = useRef<ReturnType<typeof createScatter>>(null);
-  const [running, setRunning] = useState(true);
+  // Unknown until we have asked whether the visitor wants less motion.
+  const [choice, setRunning] = useState<boolean | null>(null);
+  const running = choice ?? true;
   const path = usePathname();
 
   useEffect(() => {
@@ -19,11 +21,13 @@ export function Stage({ children }: { children: React.ReactNode }) {
       still,
     });
     scatter.current = s;
-    if (still) setRunning(false);
+    setRunning(!still);
     return () => s.destroy();
   }, []);
 
-  useEffect(() => scatter.current?.setRunning(running), [running]);
+  useEffect(() => {
+    if (choice !== null) scatter.current?.setRunning(choice);
+  }, [choice]);
   useEffect(() => scatter.current?.refresh(), [path]);
 
   return (
@@ -42,7 +46,7 @@ export function Stage({ children }: { children: React.ReactNode }) {
       <button
         data-clear
         type="button"
-        onClick={() => setRunning((r) => !r)}
+        onClick={() => setRunning(!running)}
         aria-label={running ? "Stop the background" : "Play the background"}
         className="grid size-11 place-items-center rounded-full bg-white/10 text-ink backdrop-blur-sm transition hover:bg-white/20 active:scale-92"
       >
