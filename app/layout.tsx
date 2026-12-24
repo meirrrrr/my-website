@@ -7,8 +7,12 @@ const sans = Onest({ subsets: ["latin"], variable: "--font-onest" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+  // Link previews need full addresses. Change this when the site gets its own domain.
+  metadataBase: new URL("https://meirrrrr.github.io"),
   title: profile.name,
   description: profile.summary,
+  openGraph: { type: "website", siteName: profile.name, title: profile.name, description: profile.summary },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#161616", colorScheme: "dark" };
