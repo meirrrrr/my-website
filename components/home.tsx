@@ -56,7 +56,7 @@ export function Home() {
           {rows.map((row, i) => {
             const body = (
               <>
-                <span data-clear className={row.placeholder ? "text-soft" : undefined}>
+                <span data-clear>
                   <Decode text={row.title} delay={450 + i * 90} stagger={28} />
                 </span>
                 <span data-clear className="rule" style={{ "--wait": `${500 + i * 110}ms` } as React.CSSProperties} />
@@ -85,7 +85,7 @@ export function Home() {
         type="button"
         onClick={() => setRunning((r) => !r)}
         aria-label={running ? "Stop the background" : "Play the background"}
-        className="grid size-11 place-items-center rounded-full text-soft transition-colors hover:bg-lift hover:text-ink"
+        className="grid size-13 place-items-center rounded-full border border-white/30 bg-white/8 text-ink backdrop-blur-sm transition hover:border-white/60 hover:bg-white/15 active:scale-92"
       >
         <svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true" className="size-4">
           {running ? <path d="M3 3h10v10H3z" /> : <path d="M4 2.5v11L13.5 8z" />}
