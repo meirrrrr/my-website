@@ -1,7 +1,10 @@
+import { COLORS } from "./colors";
+
 /**
  * Code symbols scattered over the page: no rows, no even gaps, every one its
  * own size and angle. Each keeps its own 2 second clock, so they change one by
- * one, and now and then one leaves and turns up somewhere else.
+ * one, taking a new color each time, and now and then one leaves and turns up
+ * somewhere else.
  */
 const SYMBOLS = [
   "{ }", "</>", "=>", "&&", "||", "[ ]", "( )", "!=", "==", "++", "??", "?.",
@@ -15,8 +18,9 @@ const REACH = 110; // px around the pointer
 type Mark = {
   x: number; y: number; size: number; angle: number; strength: number;
   symbol: string;
+  color: string;
   /** What it was before the last change, drawn while it fades out. */
-  old: { x: number; y: number; size: number; angle: number; strength: number; symbol: string } | null;
+  old: { x: number; y: number; size: number; angle: number; strength: number; symbol: string; color: string } | null;
   changed: number;
   due: number;
   dx: number; dy: number;
@@ -32,7 +36,6 @@ export function createScatter(
   const ctx = canvas.getContext("2d")!;
   const style = getComputedStyle(canvas);
   const family = style.fontFamily;
-  const hot = style.getPropertyValue("--color-flame");
   let marks: Mark[] = [];
   let avoid: Rect[] = [];
   let width = 0;
@@ -55,7 +58,7 @@ export function createScatter(
       if (avoid.some((r) => x > r.l - room && x < r.r + room && y > r.t - size * 0.6 && y < r.b + size * 0.6)) continue;
       const gap = 14 + Math.random() * 46;
       if (marks.some((m) => m !== self && Math.hypot(m.x - x, m.y - y) < (m.size + size) * 0.75 + gap)) continue;
-      return { x, y, size, angle: (Math.random() - 0.5) * 0.7, strength: 0.13 + Math.random() * 0.24 };
+      return { x, y, size, angle: (Math.random() - 0.5) * 0.7, strength: 0.24 + Math.random() * 0.36 };
     }
     return null;
   }
@@ -78,25 +81,26 @@ export function createScatter(
     for (let i = Math.round((width * height) / 7800); i > 0; i--) {
       const spot = place();
       if (!spot) continue;
-      marks.push({ ...spot, symbol: pick(SYMBOLS), old: null, changed: -Infinity, due: clock + Math.random() * PERIOD, dx: 0, dy: 0 });
+      marks.push({ ...spot, symbol: pick(SYMBOLS), color: pick(COLORS), old: null, changed: -Infinity, due: clock + Math.random() * PERIOD, dx: 0, dy: 0 });
     }
     draw(performance.now());
   }
 
   function change(m: Mark, now: number) {
-    m.old = { x: m.x, y: m.y, size: m.size, angle: m.angle, strength: m.strength, symbol: m.symbol };
+    m.old = { x: m.x, y: m.y, size: m.size, angle: m.angle, strength: m.strength, symbol: m.symbol, color: m.color };
     m.symbol = pick(SYMBOLS.filter((s) => s !== m.symbol));
+    m.color = pick(COLORS.filter((c) => c !== m.color));
     if (Math.random() < 0.3) Object.assign(m, place(m));
     m.changed = now;
   }
 
-  function put(m: NonNullable<Mark["old"]>, dx: number, dy: number, alpha: number, color: string) {
+  function put(m: NonNullable<Mark["old"]>, dx: number, dy: number, alpha: number) {
     if (alpha <= 0.004) return;
     ctx.save();
     ctx.translate(m.x + dx, m.y + dy);
     ctx.rotate(m.angle);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
+    ctx.fillStyle = m.color;
     ctx.font = `500 ${m.size}px ${family}`;
     ctx.fillText(m.symbol, 0, 0);
     ctx.restore();
@@ -127,12 +131,13 @@ export function createScatter(
       const t = Math.min((now - m.changed) / FADE, 1);
       if (t < 1) {
         moving = true;
-        if (m.old) put(m.old, m.dx, m.dy, m.old.strength * Math.max(0, 1 - t * 2.5), "#fff");
+        if (m.old) put(m.old, m.dx, m.dy, m.old.strength * Math.max(0, 1 - t * 2.5));
       }
       const enter = Math.min(t * 2.5, 1);
+      // Arrives bright, then settles back.
       const glow = (1 - t) ** 1.5;
-      put(m, m.dx, m.dy, (m.strength + near * 0.4) * enter * (1 - glow), "#fff");
-      put(m, m.dx, m.dy, enter * glow * 0.75, hot);
+      const rest = Math.min(1, m.strength + near * 0.4);
+      put(m, m.dx, m.dy, enter * (rest + (1 - rest) * glow));
     }
     return moving;
   }

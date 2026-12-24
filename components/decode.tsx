@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { COLORS } from "@/lib/colors";
 
 const WIDE = "{}<>=&#$%?+~01*@";
 // Slim letters get slim symbols, so neighbours never overlap.
@@ -63,7 +64,9 @@ export function Decode({ text, delay = 0, stagger = 60 }: Props) {
                     <span key={i} className="decode-letter" data-done={done}>
                       <span className="decode-final">{letter}</span>
                       {!done && (
-                        <span className="decode-glyph">{glyphFor(letter, at, tick)}</span>
+                        <span className="decode-glyph" style={{ color: COLORS[(at * 3 + tick) % COLORS.length] }}>
+                          {glyphFor(letter, at, tick)}
+                        </span>
                       )}
                     </span>
                   );
