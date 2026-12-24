@@ -12,7 +12,8 @@ export function Home() {
   const spines = [...byStatus("read"), ...byStatus("want")];
 
   return (
-    <main className="flex w-full max-w-list flex-1 flex-col justify-center py-14">
+    // The lists sit mid-screen, and the shelf follows below them.
+    <main className="flex w-full max-w-list flex-1 flex-col pt-[max(3.5rem,calc((100svh-34rem)/2))] pb-14">
       <div data-clear className="w-fit px-3 pb-8 md:pb-10">
         <h1 className="title"><Decode text={name} delay={150} stagger={70} /></h1>
       </div>
