@@ -1,40 +1,25 @@
 @import "tailwindcss";
 
-/* Laptops and other short screens. */
-@custom-variant short (@media (width >= 48rem) and (height < 50rem));
-
 @theme {
-  --color-night: #141311;
-  --color-card: #1c1b18;
-  --color-lift: #26241f;
-  --color-edge: #302e29;
-  --color-line: #45413a;
-  --color-empty: #8c877c;
-  --color-label: #a8a499;
-  --color-chalk: #f7f4ed;
+  --color-night: #161616;
+  --color-lift: #242424;
+  --color-line: #333333;
+  --color-ink: #f2f2f2;
+  --color-soft: #929292;
   --color-flame: #f2560d;
-  --color-ember: #9c3405;
 
   --font-sans: var(--font-onest), system-ui, sans-serif;
-  --font-hand: var(--font-shantell), cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --text-hero: clamp(3.25rem, min(11.5vw, 15svh), 9rem);
-  --text-hero--line-height: 0.98;
-  --text-hero--letter-spacing: -0.045em;
+  --container-list: 50.625rem;
 
-  --radius-card: 1.75rem;
-  --radius-tile: 1.125rem;
-  --shadow-card: 0 24px 60px rgb(0 0 0 / 0.45);
-  --container-board: 72rem;
-
-  --ease-spring: linear(0, 0.36 9%, 0.84 20%, 1.09 29%, 1.13 36%, 1.05 49%, 0.99 62%, 0.99 74%, 1);
+  --ease-spring: linear(0, 0.36 9%, 0.84 20%, 1.07 29%, 1.09 36%, 1.03 49%, 0.995 62%, 1);
 }
 
 @layer base {
   body {
     background: var(--color-night);
-    color: var(--color-chalk);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -42,57 +27,73 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-chalk);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-flame);
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* The letter tile rolls like a slot machine and lands on the initial. */
-  .tile {
-    --size: 3.75rem;
-    flex-shrink: 0;
-    overflow: hidden;
-    width: var(--size);
-    height: calc(var(--size) * 1.12);
-    border-radius: var(--radius-tile);
+  .mark {
+    width: 1px;
+    border: 1px solid #6b6b6b;
+    border-width: 0 0 0 1px;
+    transition: width 420ms var(--ease-spring), background-color 160ms, border-color 160ms;
+  }
+  .mark[data-active="true"] {
+    width: 2.0625rem;
+    border-color: var(--color-flame);
     background: var(--color-flame);
-    color: #fff;
-    font-size: calc(var(--size) * 0.62);
-    font-weight: 800;
-    line-height: 1;
-    transition: scale 400ms var(--ease-spring), rotate 400ms var(--ease-spring);
-  }
-  .tile:hover {
-    rotate: -4deg;
-  }
-  .tile:active {
-    scale: 0.9;
-  }
-  .tile-reel {
-    display: block;
-    transform: translateY(-75%);
-    animation: reel 1000ms var(--ease-spring) backwards;
-  }
-  .tile-reel > span {
-    display: grid;
-    height: calc(var(--size) * 1.12);
-    place-items: center;
   }
 
-  .dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
+  .row {
+    position: relative;
+    display: flex;
+    height: 3.5rem;
+    align-items: center;
+    gap: 0.8125rem;
+    border-radius: 1rem;
+    padding-inline: 0.8125rem;
+  }
+  /* One highlight that slides between rows instead of blinking on each. */
+  .pill {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background: var(--color-lift);
+    opacity: 0;
+    transition: transform 380ms var(--ease-spring), opacity 180ms;
+  }
+  .pill[data-over="true"] {
+    opacity: 1;
+  }
+
+  /* The line draws across bright, then dims once it arrives. */
+  .rule {
+    position: relative;
+    height: 1px;
+    flex: 1;
+  }
+  .rule::before,
+  .rule::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+  }
+  .rule::before {
     background: var(--color-line);
+    animation: draw 500ms ease-out var(--wait) backwards;
   }
-  .dot[data-filled="true"] {
-    background: var(--color-flame);
-    animation: dot 500ms var(--ease-spring) backwards;
+  .rule::after {
+    background: #b5b5b5;
+    opacity: 0;
+    animation: trace 1500ms cubic-bezier(0.3, 0, 0.1, 1) var(--wait);
   }
-
-  .intro {
-    animation: appear 600ms ease-out 1300ms backwards;
+  .note {
+    color: var(--color-soft);
+    font-variant-numeric: tabular-nums;
+    animation: appear 600ms ease-out backwards;
   }
 
   .decode-letter {
@@ -102,10 +103,6 @@
   .decode-letter[data-done="false"] > .decode-final {
     visibility: hidden;
   }
-  .decode-letter[data-done="true"] > .decode-final {
-    display: inline-block;
-    animation: settle 450ms var(--ease-spring);
-  }
   .decode-glyph {
     position: absolute;
     inset: 0;
@@ -113,52 +110,18 @@
     justify-content: center;
     color: var(--color-flame);
   }
-
-  /* A physical button: it sits on an edge and sinks into it when pressed. */
-  .stop {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    height: 3.75rem;
-    border-radius: 1.25rem;
-    background: var(--color-flame);
-    color: #fff;
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    box-shadow: 0 6px 0 var(--color-ember);
-    transition: translate 350ms var(--ease-spring), box-shadow 350ms var(--ease-spring);
-  }
-  .stop:active {
-    translate: 0 6px;
-    box-shadow: 0 0 0 var(--color-ember);
-    transition-duration: 60ms;
-  }
-
-  @media (width >= 48rem) {
-    .tile {
-      --size: 4.5rem;
-    }
-    .stop {
-      max-width: 26rem;
-      margin-inline: auto;
-    }
-  }
 }
 
-@keyframes reel {
-  from { transform: translateY(0); }
+@keyframes draw {
+  from { transform: scaleX(0); }
 }
-@keyframes dot {
-  from { scale: 0.4; background: var(--color-line); }
+@keyframes trace {
+  0% { transform: scaleX(0); opacity: 1; }
+  70% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
 }
 @keyframes appear {
   from { opacity: 0; }
-}
-@keyframes settle {
-  from { transform: translateY(-0.14em) scale(1.12); color: var(--color-flame); }
 }
 
 @media (prefers-reduced-motion: reduce) {

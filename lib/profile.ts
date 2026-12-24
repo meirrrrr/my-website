@@ -1,26 +1,22 @@
-import type { IconName } from "@/components/icons";
-
-export type Field = {
-  icon: IconName;
-  label: string;
-  /** Leave as null until there is a real answer. The page shows it as empty. */
-  value: string | null;
+export type Row = {
+  title: string;
+  /** Shown on the right: a year, a handle. */
+  note: string;
   href?: string;
+  /** A slot waiting for a real project. Replace these before going live. */
+  placeholder?: boolean;
 };
 
-/** Everything the first page says about you lives here. */
+/** Everything the page says about you lives here. */
 export const profile = {
   name: "Meir",
-  github: "https://github.com/meirrrrr",
-  intro: "This is my corner of the internet. I’m still filling it in.",
-  fields: [
-    { icon: "person", label: "Name", value: "Meir" },
-    { icon: "code", label: "GitHub", value: "meirrrrr", href: "https://github.com/meirrrrr" },
-    { icon: "hammer", label: "Building", value: "This website" },
-    { icon: "layers", label: "Made with", value: "Next.js" },
-    { icon: "globe", label: "City", value: null },
-    { icon: "box", label: "Work", value: null },
-    { icon: "gamepad", label: "Favorite game", value: null },
-    { icon: "wave", label: "Favorite song", value: null },
-  ] satisfies Field[] as Field[],
+  bio: "I like websites that feel alive, so I’m building one.",
+  rows: [
+    { title: "This website", note: "2026", href: "https://github.com/meirrrrr/my-website" },
+    { title: "Your project", note: "20__", placeholder: true },
+    { title: "Your project", note: "20__", placeholder: true },
+    { title: "Your project", note: "20__", placeholder: true },
+    { title: "Your project", note: "20__", placeholder: true },
+    { title: "GitHub", note: "@meirrrrr", href: "https://github.com/meirrrrr" },
+  ] satisfies Row[] as Row[],
 };

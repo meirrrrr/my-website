@@ -7,4 +7,4 @@ npm install
 npm run dev
 ```
 
-Everything the first page says lives in `lib/profile.ts`. An answer set to `null` shows as empty.
+Everything the first page says lives in `lib/profile.ts`. Rows marked `placeholder` are waiting for real projects.
