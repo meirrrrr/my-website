@@ -33,18 +33,6 @@
 }
 
 @layer components {
-  .mark {
-    width: 1px;
-    border: 1px solid #6b6b6b;
-    border-width: 0 0 0 1px;
-    transition: width 420ms var(--ease-spring), background-color 160ms, border-color 160ms;
-  }
-  .mark[data-active="true"] {
-    width: 2.0625rem;
-    border-color: var(--color-flame);
-    background: var(--color-flame);
-  }
-
   .row {
     position: relative;
     display: flex;

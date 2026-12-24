@@ -30,7 +30,7 @@ export function Home() {
   return (
     <div
       ref={root}
-      className="relative isolate flex min-h-svh flex-col items-center px-3 pt-14 pb-8 md:pt-17"
+      className="relative isolate flex min-h-svh flex-col items-center px-3 pb-8"
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
         const box = canvas.current!.getBoundingClientRect();
@@ -39,13 +39,6 @@ export function Home() {
       onPointerLeave={() => scatter.current?.point(null)}
     >
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 -z-10 size-full font-mono" />
-
-      {/* One mark per row; the one you are on opens up. */}
-      <div data-clear aria-hidden="true" className="flex h-5 gap-2.5">
-        {rows.map((_, i) => (
-          <span key={i} className="mark" data-active={i === active} />
-        ))}
-      </div>
 
       <main className="flex w-full max-w-list flex-1 flex-col justify-center py-14">
         <div data-clear className="w-fit px-3 pb-8 md:pb-10">
