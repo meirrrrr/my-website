@@ -44,7 +44,7 @@ export function Home() {
 
       <main className="flex w-full max-w-list flex-1 flex-col justify-center py-14">
         <div data-clear className="w-fit px-3 pb-8 md:pb-10">
-          <h1 className="font-medium"><Decode text={name} delay={150} stagger={70} /></h1>
+          <h1 className="text-[2.5rem] leading-[1.1] font-medium tracking-[-0.03em] sm:text-[3.5rem]"><Decode text={name} delay={150} stagger={70} /></h1>
         </div>
 
         <div className="relative" onPointerLeave={hide}>
