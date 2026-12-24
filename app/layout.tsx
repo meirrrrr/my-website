@@ -8,7 +8,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" }
 
 export const metadata: Metadata = {
   title: profile.name,
-  description: `${profile.name}. ${profile.bio}`,
+  description: profile.summary,
 };
 
 export const viewport: Viewport = { themeColor: "#161616", colorScheme: "dark" };

@@ -6,7 +6,7 @@ import { createScatter } from "@/lib/scatter";
 import { Decode } from "./decode";
 
 export function Home() {
-  const { name, bio, groups } = profile;
+  const { name, groups } = profile;
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scatter = useRef<ReturnType<typeof createScatter>>(null);
@@ -45,7 +45,6 @@ export function Home() {
       <main className="flex w-full max-w-list flex-1 flex-col justify-center py-14">
         <div data-clear className="w-fit px-3 pb-8 md:pb-10">
           <h1 className="font-medium"><Decode text={name} delay={150} stagger={70} /></h1>
-          <p className="text-soft text-balance"><Decode text={bio} delay={300} stagger={14} /></p>
         </div>
 
         <div className="relative" onPointerLeave={hide}>
