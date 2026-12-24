@@ -84,9 +84,12 @@ export function Home() {
         data-clear
         type="button"
         onClick={() => setRunning((r) => !r)}
-        className="min-h-11 px-3 text-soft transition-colors hover:text-ink"
+        aria-label={running ? "Stop the background" : "Play the background"}
+        className="grid size-11 place-items-center rounded-full text-soft transition-colors hover:bg-lift hover:text-ink"
       >
-        {running ? "Pause the symbols" : "Play the symbols"}
+        <svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true" className="size-4">
+          {running ? <path d="M3 3h10v10H3z" /> : <path d="M4 2.5v11L13.5 8z" />}
+        </svg>
       </button>
     </div>
   );
