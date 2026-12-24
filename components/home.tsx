@@ -7,7 +7,8 @@ import { Heading, Rows } from "./rows";
 
 export function Home() {
   const { name, groups, contact } = profile;
-  const rows = groups.reduce((n, g) => n + g.rows.length, 0);
+  const all = [...groups, contact];
+  const rows = all.reduce((n, g) => n + g.rows.length, 0);
   const spines = [...byStatus("read"), ...byStatus("want")];
 
   return (
@@ -16,9 +17,9 @@ export function Home() {
         <h1 className="title"><Decode text={name} delay={150} stagger={70} /></h1>
       </div>
 
-      <Rows groups={groups} />
+      <Rows groups={all} />
 
-      <section className="py-7">
+      <section className="pt-7">
         <Heading delay={400 + rows * 70}>Books</Heading>
         <Link href="/books" className="shelf shelf-short" aria-label={`Books, ${books.length} on the shelf`}>
           {byStatus("reading").map((book) => (
@@ -33,8 +34,6 @@ export function Home() {
           from={rows + 1}
         />
       </section>
-
-      <Rows groups={[contact]} from={rows + 3} />
     </main>
   );
 }
