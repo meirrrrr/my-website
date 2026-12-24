@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* Laptops and other short screens. */
+@custom-variant short (@media (width >= 48rem) and (height < 50rem));
+
+@theme {
+  --color-night: #141311;
+  --color-card: #1c1b18;
+  --color-lift: #26241f;
+  --color-edge: #302e29;
+  --color-line: #45413a;
+  --color-empty: #8c877c;
+  --color-label: #a8a499;
+  --color-chalk: #f7f4ed;
+  --color-flame: #f2560d;
+  --color-ember: #9c3405;
+
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-hand: var(--font-shantell), cursive;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --text-hero: clamp(3.25rem, min(11.5vw, 15svh), 9rem);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.045em;
+
+  --radius-card: 1.75rem;
+  --radius-tile: 1.125rem;
+  --shadow-card: 0 24px 60px rgb(0 0 0 / 0.45);
+  --container-board: 72rem;
+
+  --ease-spring: linear(0, 0.36 9%, 0.84 20%, 1.09 29%, 1.13 36%, 1.05 49%, 0.99 62%, 0.99 74%, 1);
+}
+
+@layer base {
+  body {
+    background: var(--color-night);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-chalk);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* The letter tile rolls like a slot machine and lands on the initial. */
+  .tile {
+    --size: 3.75rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    width: var(--size);
+    height: calc(var(--size) * 1.12);
+    border-radius: var(--radius-tile);
+    background: var(--color-flame);
+    color: #fff;
+    font-size: calc(var(--size) * 0.62);
+    font-weight: 800;
+    line-height: 1;
+    transition: scale 400ms var(--ease-spring), rotate 400ms var(--ease-spring);
+  }
+  .tile:hover {
+    rotate: -4deg;
+  }
+  .tile:active {
+    scale: 0.9;
+  }
+  .tile-reel {
+    display: block;
+    transform: translateY(-75%);
+    animation: reel 1000ms var(--ease-spring) backwards;
+  }
+  .tile-reel > span {
+    display: grid;
+    height: calc(var(--size) * 1.12);
+    place-items: center;
+  }
+
+  .dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-line);
+  }
+  .dot[data-filled="true"] {
+    background: var(--color-flame);
+    animation: dot 500ms var(--ease-spring) backwards;
+  }
+
+  .intro {
+    animation: appear 600ms ease-out 1300ms backwards;
+  }
+
+  .decode-letter {
+    position: relative;
+    display: inline-block;
+  }
+  .decode-letter[data-done="false"] > .decode-final {
+    visibility: hidden;
+  }
+  .decode-letter[data-done="true"] > .decode-final {
+    display: inline-block;
+    animation: settle 450ms var(--ease-spring);
+  }
+  .decode-glyph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    color: var(--color-flame);
+  }
+
+  /* A physical button: it sits on an edge and sinks into it when pressed. */
+  .stop {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 3.75rem;
+    border-radius: 1.25rem;
+    background: var(--color-flame);
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 0 var(--color-ember);
+    transition: translate 350ms var(--ease-spring), box-shadow 350ms var(--ease-spring);
+  }
+  .stop:active {
+    translate: 0 6px;
+    box-shadow: 0 0 0 var(--color-ember);
+    transition-duration: 60ms;
+  }
+
+  @media (width >= 48rem) {
+    .tile {
+      --size: 4.5rem;
+    }
+    .stop {
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+  }
+}
+
+@keyframes reel {
+  from { transform: translateY(0); }
+}
+@keyframes dot {
+  from { scale: 0.4; background: var(--color-line); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes settle {
+  from { transform: translateY(-0.14em) scale(1.12); color: var(--color-flame); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
